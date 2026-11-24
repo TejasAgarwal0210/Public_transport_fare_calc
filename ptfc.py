@@ -1,5 +1,5 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QMessageBox, QMainWindow
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QMessageBox, QMainWindow, QStackedWidget
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 
@@ -376,13 +376,30 @@ while True:
                 super().__init__()
                 self.setWindowTitle("Online Payment")
                 self.setGeometry(450, 250, 200, 200)
+
+                self.pages = QStackedWidget(self)               
+                self.payment_page = QWidget()
+                self.receipt_page = QWidget()
+
+                self.pages.addWidget(self.payment_page)
+                self.pages.addWidget(self.receipt_page)
+
+                self.paymentUI()
+                self.receiptUI()
+
+                main_layout = QVBoxLayout()
+                main_layout.addWidget(self.pages)
+                self.setLayout(main_layout)
+
+                self.pages.setCurrentWidget(self.payment_page)
+
+            def paymentUI(self):
+
                 self.button1 = QPushButton("Print Receipt", self)
                 self.label1 = QLabel("Scan the QR code to \ncomplete the payment.", self)
                 self.label2 = QLabel(self)
-                self.label3 = QLabel(f"Total Fare: ₹{total_fare}", self)
-                self.initUI()
+                self.label3 = QLabel(f"Total Fare: ₹{total_fare}", self)    
 
-            def initUI(self):
                 vbox = QVBoxLayout()      
                 
                 vbox.addWidget(self.label1)
@@ -395,7 +412,7 @@ while True:
                 vbox.setAlignment(self.label3, Qt.AlignCenter)
                 vbox.setAlignment(self.button1, Qt.AlignCenter)
 
-                self.setLayout(vbox)
+                self.payment_page.setLayout(vbox)
                 self.label1.setAlignment(Qt.AlignCenter)
 
                 self.label2.setGeometry(100, 100, 100, 100)
@@ -406,6 +423,127 @@ while True:
                 self.label3.setStyleSheet("font-size: 35px;"
                                         "font-weight: bold;")
                 self.button1.setStyleSheet("font-size: 28px;")
+                self.button1.clicked.connect(self.receiptUI)
+
+            def receiptUI(self):
+
+                self.pages.setCurrentWidget(self.receipt_page)
+
+                self.label4 = QLabel("Payment successful. Please collect your receipt.", self)
+                self.label5 = QLabel(f"RTC {bus_no}", self)
+                self.label6 = QLabel(f"Date:9/11/26        Time:00:12", self)
+                self.label7 = QLabel(f"{bus_routes[bus_no]['stops'][stop_no1]}", self)
+                self.label8 = QLabel(f"TO", self)
+                self.label9 = QLabel(f"{bus_routes[bus_no]['stops'][stop_no2]}", self)
+                self.label10 = QLabel(f"No. of tickets: {count}", self)
+                self.label11 = QLabel(f"Total Fare: Rs.₹{total_fare}", self)
+                self.label12 = QLabel("✓ PAID ONLINE", self)
+
+                vbox2 = QVBoxLayout()
+                vbox2.addWidget(self.label4)
+                vbox2.addWidget(self.label5)
+                vbox2.addWidget(self.label6)
+                vbox2.addWidget(self.label7)
+                vbox2.addWidget(self.label8)
+                vbox2.addWidget(self.label9)
+                vbox2.addWidget(self.label10)
+                vbox2.addWidget(self.label11)
+                vbox2.addWidget(self.label12)
+
+                vbox2.setAlignment(self.label4, Qt.AlignCenter)
+                vbox2.setAlignment(self.label5, Qt.AlignCenter)
+                vbox2.setAlignment(self.label6, Qt.AlignCenter)
+                vbox2.setAlignment(self.label7, Qt.AlignCenter)
+                vbox2.setAlignment(self.label8, Qt.AlignCenter)
+                vbox2.setAlignment(self.label9, Qt.AlignCenter)
+                vbox2.setAlignment(self.label10, Qt.AlignCenter)
+                vbox2.setAlignment(self.label11, Qt.AlignCenter)
+                vbox2.setAlignment(self.label12, Qt.AlignCenter)
+
+                self.receipt_page.setLayout(vbox2)
+
+                self.label4.setObjectName("success")
+                self.label5.setObjectName("heading")
+                self.label6.setObjectName("date")
+
+                self.label7.setObjectName("route")
+                self.label8.setObjectName("arrow")
+                self.label9.setObjectName("route")
+
+                self.label10.setObjectName("tickets")
+                self.label11.setObjectName("fare")
+                self.label12.setObjectName("paid")
+
+                self.receipt_page.setStyleSheet("""
+                    
+                    QWidget {
+                        background-color: #FFFDF8;
+                    }
+
+                    QLabel {
+                        color: #292929;
+                        font-family: 'Segoe UI';
+                        font-size: 17px;
+                    }
+
+                    QLabel#success {
+                        background-color: #E8F5E9;
+                        color: #238044;
+                        font-size: 16px;
+                        font-weight: bold;
+                        padding: 10px;
+                        border-radius: 8px;
+                    }
+
+                    QLabel#heading {
+                        font-size: 27px;
+                        font-weight: bold;
+                        color: #252525;
+                        padding: 12px;
+                    }
+
+                    QLabel#date {
+                        font-size: 13px;
+                        color: #777777;
+                        padding: 5px;
+                    }
+
+                    QLabel#route {
+                        color: #D94F70;
+                        font-size: 19px;
+                        font-weight: bold;
+                        padding: 8px;
+                    }
+
+                    QLabel#arrow {
+                        color: #D94F70;
+                        font-size: 23px;
+                        font-weight: bold;
+                    }
+
+                    QLabel#tickets {
+                        font-size: 16px;
+                        color: #555555;
+                        padding: 8px;
+                    }
+
+                    QLabel#fare {
+                        font-size: 38px;
+                        font-weight: 900;
+                        color: #171717;
+                        padding: 12px;
+                    }
+
+                    QLabel#paid {
+                        background-color: #FCE8ED;
+                        color: #C83D61;
+                        font-size: 16px;
+                        font-weight: bold;
+                        padding: 10px;
+                        border-radius: 8px;
+                    }
+
+                """)
 
 
         def main():
