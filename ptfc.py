@@ -345,6 +345,34 @@ else:
 print(f"Your fare for the journey from {bus_routes[bus_no]['stops'][stop_no1]} to {bus_routes[bus_no]['stops'][stop_no2]} is: Rs. {fare}")
 
 count = int(input("Enter the number of tickets you want to book: "))
+
+#discounts
+while True:
+    discinp = input("Do you want to opt for discount(Student/Senior Citizen)? (y/n): ")
+    if discinp.lower() == "y":
+        print("Available discounts:")
+        print("1. Student Discount (10% off)(Applicable for age below 18)")
+        print("2. Senior Citizen Discount (15% off)(Applicable for age 60 and above)")
+        while True:
+            agecrit = int(input("Enter your age: "))
+            if agecrit < 18:
+                fare *= 0.9  # Apply 10% discount
+                print("Student discount applied. New fare: Rs.", fare)
+                break
+            elif agecrit >= 60:
+                fare *= 0.85  # Apply 15% discount
+                print("Senior citizen discount applied. New fare: Rs.", fare)
+                break
+            else:
+                print("you are not eligible for any discount. Fare remains: Rs.", fare)
+                break
+        break
+    elif discinp.lower() == "n":
+        print("No discount applied. Fare remains: Rs.", fare)
+        break
+    else:
+        print("Invalid input. Please enter 'y' or 'n'")
+
 total_fare = count * fare
 print(f"Total fare for {count} tickets is: Rs. {total_fare}")
 
