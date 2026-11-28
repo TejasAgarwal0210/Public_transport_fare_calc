@@ -1,8 +1,12 @@
 import sys
+from datetime import datetime
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QMessageBox, QMainWindow, QStackedWidget
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 
+now = datetime.now()
+time_rn = now.strftime("%H:%M:%S")    
+date_rn = now.strftime("%d/%m/%Y")
 
 #describing routes
 bus_routes = {
@@ -387,7 +391,7 @@ while True:
         print("Please collect your receipt.")
         print("---------------------------------------------------")
         print(f"                  RTC {bus_no}")
-        print(f"       date:9/11/26        time:00:12")
+        print(f"       date:{date_rn}        time:{time_rn}")
         print(f"             {bus_routes[bus_no]['stops'][stop_no1]}")
         print(f"                    TO")
         print(f"             {bus_routes[bus_no]['stops'][stop_no2]}")
@@ -459,7 +463,7 @@ while True:
 
                 self.label4 = QLabel("Payment successful. Please collect your receipt.", self)
                 self.label5 = QLabel(f"RTC {bus_no}", self)
-                self.label6 = QLabel(f"Date:9/11/26        Time:00:12", self)
+                self.label6 = QLabel(f"Date:{date_rn}        Time:{time_rn}", self)
                 self.label7 = QLabel(f"{bus_routes[bus_no]['stops'][stop_no1]}", self)
                 self.label8 = QLabel(f"TO", self)
                 self.label9 = QLabel(f"{bus_routes[bus_no]['stops'][stop_no2]}", self)
