@@ -3,7 +3,7 @@ import random
 import json
 import os
 from datetime import datetime
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QMessageBox, QMainWindow, QStackedWidget
+from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QStackedWidget
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 
@@ -336,7 +336,8 @@ print("===================================================")
 while True:
     bus_no = input("Enter the bus number (or type 'q' to quit):")
     if bus_no.lower() == "q":
-        break
+        print("Exiting the program. Goodbye!")
+        sys.exit()
     elif bus_no in bus_routes:
         print()
         print("---------------------------------------------------")
