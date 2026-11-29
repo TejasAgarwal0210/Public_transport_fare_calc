@@ -277,13 +277,18 @@ while True:
 
 while True:
     while True:
-        stop_no1 = int(input("Enter the stop no. from where u will board: "))
-        if stop_no1 in bus_routes[bus_no]["stops"]:
-            print(f"You will board at {bus_routes[bus_no]['stops'][stop_no1]}")
-            break
-        else:
-            print("Invalid stop number. Please try again.")
-            continue                                                                #to return back to start of loop
+        try:
+            stop_no1 = int(input("Enter the stop no. from where u will board: "))
+            if stop_no1 in bus_routes[bus_no]["stops"]:
+                print(f"You will board at {bus_routes[bus_no]['stops'][stop_no1]}")
+                break
+            else:
+                print("Invalid stop number. Please try again.")    
+                                                                        
+        except ValueError:
+            print("Invalid input. Please enter a valid integer for the stop number.")
+            continue
+
     confi = input("Are you sure about the stop no. from where u will board? (y/n): ")
     if confi.lower() == "y":
         print("BOARD DESTINATION: ", bus_routes[bus_no]['stops'][stop_no1])
@@ -297,13 +302,19 @@ while True:
 
 while True:
     while True:    
-        stop_no2 = int(input("Enter the stop no. where u will get down: "))
-        if stop_no2 in bus_routes[bus_no]["stops"]:
-            print(f"You will get down at {bus_routes[bus_no]['stops'][stop_no2]}")
-            break
-        else:
-            print("Invalid stop number. Please try again.")
-            continue                                                                #to return back to start of loop
+        try:
+            stop_no2 = int(input("Enter the stop no. where u will get down: "))
+            if stop_no2 in bus_routes[bus_no]["stops"]:
+                print(f"You will get down at {bus_routes[bus_no]['stops'][stop_no2]}")
+                break
+            else:
+                print("Invalid stop number. Please try again.")
+                 
+        except ValueError:
+            print("Invalid input. Please enter a valid integer for the stop number.")
+            continue
+
+
     confi = input("Are you sure about the stop no. where u will get down? (y/n): ")
     if confi.lower() == "y":
         print("BOARDOFF DESTINATION: ", bus_routes[bus_no]['stops'][stop_no2])
