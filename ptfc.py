@@ -1,13 +1,11 @@
 import sys
 import random
+import json
+import os
 from datetime import datetime
 from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout, QMessageBox, QMainWindow, QStackedWidget
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
-
-now = datetime.now()
-time_rn = now.strftime("%H:%M:%S")    
-date_rn = now.strftime("%d/%m/%Y")
 
 booking_ID = []
 
@@ -284,7 +282,7 @@ while True:
                 break
             else:
                 print("Invalid stop number. Please try again.")    
-                                                                        
+
         except ValueError:
             print("Invalid input. Please enter a valid integer for the stop number.")
             continue
@@ -429,6 +427,10 @@ while True:
         print("Invalid payment method. Please try again.")
 
 
+now = datetime.now()
+time_rn = now.strftime("%H:%M:%S")    
+date_rn = now.strftime("%d/%m/%Y")
+
 class PaymentWindow(QWidget):
     def __init__(self, payment_choice):
         super().__init__()
@@ -454,6 +456,7 @@ class PaymentWindow(QWidget):
         self.setLayout(main_layout)
 
         if self.payment_choice == 1:
+            self.save_booking_info()
             self.pages.setCurrentWidget(self.receipt_page)
         else:
             self.pages.setCurrentWidget(self.payment_page)
@@ -638,7 +641,37 @@ class PaymentWindow(QWidget):
         """)
 
     def show_receipt(self):
+        self.save_booking_info()
         self.pages.setCurrentWidget(self.receipt_page)
+
+    def save_booking_info(self):
+        bookinginfo = []
+
+        bookinginfo.append({
+            "booking_id": bookingid,
+            "date": date_rn,
+            "time": time_rn,
+            "bus_no": bus_no,
+            "boarding_stop": bus_routes[bus_no]['stops'][stop_no1],
+            "destination_stop": bus_routes[bus_no]['stops'][stop_no2],
+            "no_of_tickets": count,
+            "total_fare": total_fare,
+            "payment_method": "Cash" if self.payment_choice == 1 else "Online"
+        })
+
+        file_path = "C:/Users/tejas/Desktop/cse assignment(PTFC)/booking_history.json"
+
+        if os.path.exists(file_path):
+            with open(file_path, "r") as file:
+                existing_data = json.load(file)
+                if isinstance(existing_data, list):
+                    bookinginfo = existing_data + bookinginfo
+                else:
+                    print("Error: Existing data is not a list. Overwriting with new data.")
+
+        with open(file_path, "w") as file:
+            json.dump(bookinginfo, file, indent=4)
+            print(f"Booking information saved to {file_path}")
 
 
 def main():
