@@ -7,7 +7,82 @@ from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLay
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 
-booking_ID = []
+# USER LOGIN AND REGISTRATION SYSTEM
+
+user_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+
+# Loading existing accounts
+if os.path.exists(user_file):
+    with open(user_file, "r") as file:
+        users = json.load(file)
+else:
+    users = {}
+
+while True:
+
+    print("\n========== RTC USER PORTAL ==========")
+    print("1. Login")
+    print("2. Create Account")
+    print("=====================================")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+
+        print("\n---------- LOGIN ----------")
+
+        name = input("Enter your name: ")
+        phone = input("Enter your phone number: ")
+
+        if phone in users and users[phone].lower() == name.lower():
+            print(f"\nWelcome back, {name}!")
+            break
+
+        else:
+            print("\nAccount not found. Please create an account first.")
+
+    elif choice == "2":
+
+        print("\n---------- CREATE ACCOUNT ----------")
+
+        #name
+        while True:
+            name=input("Enter your name (not more than 20char): ")
+            if len(name.replace(" ", "")) > 20:
+                print("invalid input -- pls enter <= 20 char")
+            elif not name.replace(" ", "").isalpha():
+                print("invalid input -- pls enter only alphabets")
+            else:
+                break
+
+        #phno
+        while True: 
+            try:          
+                phone = int(input("Enter your ph no: "))
+                if len(str(phone)) != 10:
+                    print("INVALID PHNO -- pls enter 10 digit phno")
+                else:
+                    break
+            except ValueError:
+                print("Invalid input. Please enter a valid phone number.")
+
+#checking if the phone number already exists in the users dictionary
+        if str(phone) in users:
+            print("An account with this phone number already exists.")
+
+        else:
+            users[str(phone)] = name
+
+            with open(user_file, "w") as file:
+                json.dump(users, file, indent=4)
+
+            print(f"\nAccount created successfully! Welcome, {name.upper()}.")
+            break
+
+    else:
+        print("Invalid choice. Please try again.")
+
+print("===================================================")
 
 #describing routes
 bus_routes = {
@@ -255,6 +330,7 @@ bus_routes = {
 for busno, details in bus_routes.items():
     print(f"Bus No: {busno}:", f"{details["route"]}")
 
+print("===================================================")
 
 #choosing bus no and printing stops
 while True:
@@ -267,12 +343,16 @@ while True:
         print()
         print(f"Route for bus no {bus_no} {bus_routes[bus_no]['route']}:")
         print()
+        print("---------------------------------------------------")
         for stop_no, stop_name in bus_routes[bus_no]['stops'].items():
             print(f"{stop_no}: {stop_name}")
         break
     elif bus_no not in bus_routes:
         print("Invalid bus number. Please try again.")
 
+print("===================================================")
+
+#boarding stop selection and confirmation
 while True:
     while True:
         try:
@@ -289,7 +369,9 @@ while True:
 
     confi = input("Are you sure about the stop no. from where u will board? (y/n): ")
     if confi.lower() == "y":
-        print("BOARD DESTINATION: ", bus_routes[bus_no]['stops'][stop_no1])
+        print("====================================================")
+        print("BOARD LOCATION: ", bus_routes[bus_no]['stops'][stop_no1])
+        print("====================================================")
         break
     elif confi.lower() == "n":
         print("Please re-enter the stop no. from where u will board.")
@@ -298,11 +380,14 @@ while True:
         print("Invalid input. Please enter 'y' or 'n'.")
         continue
 
+#destination stop selection and confirmation
 while True:
     while True:    
         try:
             stop_no2 = int(input("Enter the stop no. where u will get down: "))
-            if stop_no2 in bus_routes[bus_no]["stops"]:
+            if stop_no2 == stop_no1:
+                print("You cannot get down at the same stop where you boarded. Please enter a different stop number.")
+            elif stop_no2 in bus_routes[bus_no]["stops"]:
                 print(f"You will get down at {bus_routes[bus_no]['stops'][stop_no2]}")
                 break
             else:
@@ -312,10 +397,11 @@ while True:
             print("Invalid input. Please enter a valid integer for the stop number.")
             continue
 
-
     confi = input("Are you sure about the stop no. where u will get down? (y/n): ")
     if confi.lower() == "y":
-        print("BOARDOFF DESTINATION: ", bus_routes[bus_no]['stops'][stop_no2])
+        print("====================================================")
+        print("DESTINATION LOCATION: ", bus_routes[bus_no]['stops'][stop_no2])
+        print("====================================================")
         break
     elif confi.lower() == "n":
         print("Please re-enter the stop no. where u want to get down.")
@@ -324,11 +410,10 @@ while True:
         print("Invalid input. Please enter 'y' or 'n'.")
         continue
 
-print()
+#displaying boarding and destination stops
 print(f"Your boarding stop is: {bus_routes[bus_no]['stops'][stop_no1]}")
 print(f"Your destination stop is: {bus_routes[bus_no]['stops'][stop_no2]}")
-print()
-
+print("===================================================")
 
 #fare calculation
 if stop_no1 < stop_no2:
@@ -343,8 +428,6 @@ if stop_no1 < stop_no2:
         fare = 24
     else:
         fare = 30
-elif stop_no1 == stop_no2:
-    print("You are already at your destination stop. No fare applicable.")
 else:
     diff = stop_no1 - stop_no2
     if diff <= 4:
@@ -360,9 +443,13 @@ else:
 
 print(f"Your fare for the journey from {bus_routes[bus_no]['stops'][stop_no1]} to {bus_routes[bus_no]['stops'][stop_no2]} is: Rs. {fare}")
 
+#counting no of tickets
 while True:
     try:
+        print("---------------------------------------------------")
+        print("Booking more than 1 ticket? (No discount applicable for multiple tickets)")
         count = int(input("Enter the number of tickets you want to book: "))
+        print("---------------------------------------------------")
         if count > 0:
             break
         else:
@@ -370,8 +457,8 @@ while True:
     except ValueError:
         print("Invalid input. Please enter a valid integer for the number of tickets.")
 
-
-#discounts
+#bookingid generation
+booking_ID = []
 while True:
     bookingid = random.randint(1000000, 9999999)
     if bookingid not in booking_ID:
@@ -380,57 +467,75 @@ while True:
     else:
         continue
 
-while True:
-    discinp = input("Do you want to opt for discount(Student/Senior Citizen)? (y/n): ")
-    if discinp.lower() == "y":
-        print("Available discounts:")
-        print("1. Student Discount (10% off)(Applicable for age below 18)")
-        print("2. Senior Citizen Discount (15% off)(Applicable for age 60 and above)")
-        while True:
-            agecrit = int(input("Enter your age: "))
-            if agecrit < 18:
-                fare *= 0.9  # Apply 10% discount
-                print("Student discount applied. New fare: Rs.", fare)
-                break
-            elif agecrit >= 60:
-                fare *= 0.85  # Apply 15% discount
-                print("Senior citizen discount applied. New fare: Rs.", fare)
-                break
-            else:
-                print("you are not eligible for any discount. Fare remains: Rs.", fare)
-                break
-        break
-    elif discinp.lower() == "n":
-        print("No discount applied. Fare remains: Rs.", fare)
-        break
-    else:
-        print("Invalid input. Please enter 'y' or 'n'")
+#discounts
+if count == 1:
+    while True:
+        discinp = input("Do you want to opt for discount(Student/Senior Citizen)? (y/n): ")
+        if discinp.lower() == "y":
+            print("============================================================")
+            print("Available discounts:")
+            print("1. Minor Discount (20% off)(Applicable for age below 18)")
+            print("2. Senior Citizen Discount (15% off)(Applicable for age 60 and above)")
+            print("============================================================")
+            while True:
+                try:
+                    agecrit = int(input("Enter your ---Age--- in number: "))
+                    if agecrit < 18:
+                        fare *= 0.8  # Apply 20% discount
+                        print("Minor discount applied. New fare: Rs.", fare)
+                        break
+                    elif agecrit >= 60:
+                        fare *= 0.85  # Apply 15% discount
+                        print("Senior citizen discount applied. New fare: Rs.", fare)
+                        break
+                    else:
+                        print("you are not eligible for any discount. Fare remains: Rs.", fare)
+                        break
+                except ValueError:
+                    print("Invalid input. Please enter a valid integer for age.")
+                    continue
+            break
+        elif discinp.lower() == "n":
+            print("No discount applied. Fare remains: Rs.", fare)
+            break
+        else:
+            print("Invalid input. Please enter 'y' or 'n'")
+else:
+    print("No discount applicable for multiple tickets. Fare remains: Rs.", fare)
 
+#totalfare calculation
 total_fare = count * fare
+print("===================================================")
 print(f"Total fare for {count} tickets is: Rs. {total_fare}")
+print("===================================================")
 
-
-#payment
+#payment method selection
 while True:
     payment_method = input("Enter the payment method (1 : cash / 2 : online): ")
 
-    if payment_method == "1" or payment_method.lower() == "cash":
+    if payment_method == "1":
         payment_choice = 1
+        print("===========================================================")
+        print("Generating the digital receipt for cash payment...")
+        print("===========================================================")
         break
 
-    elif payment_method == "2" or payment_method.lower() == "online":
+    elif payment_method == "2":
         payment_choice = 2
+        print("===========================================================")
         print("Please complete the online payment by scanning the QR code.")
+        print("===========================================================")
         break
 
     else:
         print("Invalid payment method. Please try again.")
 
-
+#datetime generation
 now = datetime.now()
 time_rn = now.strftime("%H:%M:%S")    
 date_rn = now.strftime("%d/%m/%Y")
 
+#PYQT5 GUI FOR PAYMENT AND RECEIPT
 class PaymentWindow(QWidget):
     def __init__(self, payment_choice):
         super().__init__()
@@ -460,7 +565,6 @@ class PaymentWindow(QWidget):
             self.pages.setCurrentWidget(self.receipt_page)
         else:
             self.pages.setCurrentWidget(self.payment_page)
-
 
     # ---------------- PAYMENT PAGE ----------------
 
@@ -508,6 +612,8 @@ class PaymentWindow(QWidget):
         self.button1.setStyleSheet("font-size: 28px;")
 
         self.button1.clicked.connect(self.show_receipt)
+
+    # ---------------- RECEIPT PAGE ----------------
 
     def receiptUI(self):
 
@@ -618,6 +724,7 @@ class PaymentWindow(QWidget):
 
             QLabel#tickets {
                 font-size: 16px;
+                font-weight: bold;
                 color: #555555;
                 padding: 8px;
             }
@@ -659,7 +766,7 @@ class PaymentWindow(QWidget):
             "payment_method": "Cash" if self.payment_choice == 1 else "Online"
         })
 
-        file_path = "C:/Users/tejas/Desktop/cse assignment(PTFC)/booking_history.json"
+        file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "booking_history.json")
 
         if os.path.exists(file_path):
             with open(file_path, "r") as file:
@@ -681,6 +788,5 @@ def main():
     window.show()
 
     sys.exit(app.exec_())
-
 
 main()
